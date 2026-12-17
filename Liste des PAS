@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Annuaire des Pôles d'Appui à la Scolarisation (PAS 94)</title>
+    <style>
+        :root {
+            --primary: #004080;
+            --primary-light: #ebf3ff;
+            --secondary: #0066cc;
+            --text-main: #2d3748;
+            --border-color: #cbd5e0;
+            --bg-body: #f7fafc;
+            --bg-card: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 5px 0px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .dsden-pas-module {
+            width: 100%;
+            max-width: 750px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            box-sizing: border-box;
+        }
+
+        .pas-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .dsden-pas-module h3 {
+            margin: 0 0 10px 0;
+            color: var(--primary);
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .pas-subtitle {
+            margin: 0;
+            color: #4a5568;
+            font-size: 0.95rem;
+        }
+
+        .dsden-pas-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .dsden-pas-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .dsden-pas-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dsden-pas-field label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-size: 0.95rem;
+        }
+
+        .dsden-pas-field select {
+            padding: 12px 14px;
+            font-size: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: #f8fafc;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        .dsden-pas-field select:hover:not(:disabled) {
+            border-color: #a0aec0;
+        }
+
+        .dsden-pas-field select:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.15);
+        }
+
+        .dsden-pas-field select:disabled {
+            background-color: #edf2f7;
+            color: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        .dsden-pas-result {
+            margin-top: 30px;
+            padding: 20px 24px;
+            background: var(--primary-light);
+            border: 1px solid #bee3f8;
+            border-left: 5px solid var(--secondary);
+            border-radius: 0 8px 8px 0;
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .dsden-pas-result.visible {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dsden-pas-result p {
+            margin: 0 0 8px 0;
+            color: #2b6cb0;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .pas-email-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .dsden-pas-result .email-link {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .dsden-pas-result .email-link:hover {
+            text-decoration: underline;
+        }
+
+        .btn-pas-copy {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: background 0.2s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        .btn-pas-copy:hover {
+            background-color: var(--primary);
+        }
+
+        .btn-pas-copy:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+<div class="dsden-pas-module">
+    <div class="pas-header">
+        <h3>Trouvez le Pôle d'Appui à la Scolarisation (PAS)</h3>
+        <p class="pas-subtitle">Sélectionnez votre commune puis votre établissement pour obtenir le contact dédié.</p>
+    </div>
+    
+    <div class="dsden-pas-form-grid">
+        <!-- Liste déroulante des communes -->
+        <div class="dsden-pas-field">
+            <label for="dsden-commune-select">Commune</label>
+            <select id="dsden-commune-select">
+                <option value="">-- Choisissez une commune --</option>
+            </select>
+        </div>
+
+        <!-- Liste déroulante des établissements -->
+        <div class="dsden-pas-field">
+            <label for="dsden-etab-select">Établissement</label>
+            <select id="dsden-etab-select" disabled>
+                <option value="">-- Sélectionnez d'abord une commune --</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Zone d'affichage du résultat -->
+    <div id="dsden-pas-result-box" class="dsden-pas-result">
+        <p>Adresse e-mail du PAS référent :</p>
+        <div class="pas-email-row">
+            <a id="dsden-pas-email-output" class="email-link" href="#"></a>
+            <button type="button" id="btn-copy-email" class="btn-pas-copy">Copier l'e-mail</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const pasDatabase = {
+                "Alfortville": [
+                    { etab: "CLG PR KEVORK H. ARABIAN", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "CLG PU HENRI BARBUSSE", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "CLG PU LEON BLUM", email: "pas94alfortville@ac-creteil.fr" },
+                    { etab: "CLG PU PAUL LANGEVIN", email: "pas94alfortville@ac-creteil.fr" },
+                    { etab: "E.E. PU SIMONE FRANCESCHI", email: "pas94alfortville@ac-creteil.fr" },
+                    { etab: "E.E.PR SAINT MESROP-ARABIAN", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.E.PU ETIENNE DOLET", email: "pas94alfortville@ac-creteil.fr" },
+                    { etab: "E.E.PU LAPIERRE", email: "pas94alfortville@ac-creteil.fr" },
+                    { etab: "E.E.PU MONTAIGNE", email: "pas94alfortville@ac-creteil.fr" },
+                    { etab: "E.E.PU OCTOBRE", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.E.PU PIERRE BEREGOVOY", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.E.PU VICTOR HUGO", email: "pas94alfortville@ac-creteil.fr" },
+                    { etab: "E.M.A DENIS FORESTIER", email: "pas94alfortville@ac-creteil.fr" },
+                    { etab: "E.M.PU ETIENNE DOLET", email: "pas94alfortville@ac-creteil.fr" },
+                    { etab: "E.M.PU HENRI BARBUSSE", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.M.PU JULES GREVY", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.M.PU LACORE-MOREAU", email: "pas94alfortville@ac-creteil.fr" },
+                    { etab: "E.M.PU LOUISE MICHEL", email: "pas94alfortville@ac-creteil.fr" },
+                    { etab: "E.M.PU OCTOBRE", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.M.PU PAULINE KERGOMARD", email: "pas94alfortville@ac-creteil.fr" },
+                    { etab: "E.M.PU VICTOR HUGO", email: "pas94alfortville@ac-creteil.fr" },
+                    { etab: "LYC PU MAXIMILIEN PERRET", email: "pas94alfortville@ac-creteil.fr" }
+                ],
+                "Bry/Marne": [
+                    { etab: "CLG PR SAINT THOMAS DE VILLENEUVE", email: "pas94bry-villiers@ac-creteil.fr" },
+                    { etab: "CLG PU HENRI CAHN", email: "pas94bry-villiers@ac-creteil.fr" },
+                    { etab: "E.E.PR SAINT THOMAS DE VILLENEUVE", email: "pas94bry-villiers@ac-creteil.fr" },
+                    { etab: "E.E.PU ETIENNE DE SILHOUETTE", email: "pas94bry-villiers@ac-creteil.fr" },
+                    { etab: "E.E.PU HENRI CAHN", email: "pas94bry-villiers@ac-creteil.fr" },
+                    { etab: "E.M.PU ETIENNE DE SILHOUETTE", email: "pas94bry-villiers@ac-creteil.fr" },
+                    { etab: "E.M.PU JULES FERRY", email: "pas94bry-villiers@ac-creteil.fr" },
+                    { etab: "E.P.PU LOUIS DAGUERRE", email: "pas94bry-villiers@ac-creteil.fr" },
+                    { etab: "E.P.PU PAUL BARILLIET", email: "pas94bry-villiers@ac-creteil.fr" }
+                ],
+                "Cachan": [
+                    { etab: "CLG PR SAINT JOSEPH", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "CLG PU PAUL BERT", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "CLG PU VICTOR HUGO", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "E.E.PU BELLE IMAGE", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "E.E.PU CARNOT", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "E.E.PU LA PLAINE", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "E.E.PU LE COTEAU", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "E.E.PU PAUL DOUMER", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "E.M.PU CARNOT", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "E.M.PU LA PLAINE", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "E.M.PU LE COTEAU", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "E.M.PU PAUL BERT BELLE IMAGE", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "E.M.PU PAUL DOUMER", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "E.M.PU PONT ROYAL", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "E.P.PR SAINT JOSEPH", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "LYC PR ROBERT KELLER", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "LYC PR SAINT JOSEPH", email: "pas94cachan@ac-creteil.fr" },
+                    { etab: "LYC PU LYCEE POLYVALENT DE CACHAN", email: "pas94cachan@ac-creteil.fr" }
+                ],
+                "Champigny/Marne": [
+                    { etab: "CLG PU ELSA TRIOLET", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "CLG PU PAUL VAILLANT-COUTURIER", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.E. PU ANATOLE FRANCE B", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU ANATOLE FRANCE A", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU JACQUES SOLOMON", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU MAURICE THOREZ A", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU MAURICE THOREZ B", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU ROMAIN ROLLAND A", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU ROMAIN ROLLAND B", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU ANATOLE FRANCE 1", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU ANATOLE FRANCE 2", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU JACQUES SOLOMON 1", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU JACQUES SOLOMON 2", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU MAURICE THOREZ 1", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU MAURICE THOREZ 2", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU PAUL VAILLANT-COUTURIER", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU ROMAIN ROLLAND", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "LYC PU GABRIEL PERI", email: "pas94champigny2.1@ac-creteil.fr" },
+                    { etab: "LYC PU MARX DORMOY", email: "pas94champigny2.1@ac-creteil.fr" }
+                ],
+                "Charenton-Le-Pont": [
+                    { etab: "CLG PR NOTRE-DAME DES MISSIONS", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "CLG PU LA CERISAIE", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.E.PR NOTRE-DAME DES MISSIONS SAINT PIERRE", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.E.PU ANATOLE FRANCE", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.E.PU ARISTIDE BRIAND A", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.E.PU ARISTIDE BRIAND B", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.E.PU PASTEUR", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.E.PU ROBERT DESNOS", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.E.PU VALMY", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.M.PU CHAMPS DES ALOUETTES", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.M.PU CONFLANS", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.M.PU LES QUATRE VENTS", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.M.PU PORT AUX LIONS", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "E.M.PU VALMY", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "LYC PR NOTRE-DAME DES MISSIONS", email: "pas94charentonalfortville@ac-creteil.fr" },
+                    { etab: "LYC PU ROBERT SCHUMAN", email: "pas94charentonalfortville@ac-creteil.fr" }
+                ],
+                "Chennevières/Marne": [
+                    { etab: "CLG PU MOLIERE", email: "pas94chennevieres@ac-creteil.fr" },
+                    { etab: "CLG PU NICOLAS BOILEAU", email: "pas94chennevieres@ac-creteil.fr" },
+                    { etab: "E.E.PU LES HAUTS DE CHENNEVIERES", email: "pas94chennevieres@ac-creteil.fr" },
+                    { etab: "E.E.PU MAURICE ROUSSEAU", email: "pas94chennevieres@ac-creteil.fr" },
+                    { etab: "E.M.PU CLEMENT ADER", email: "pas94chennevieres@ac-creteil.fr" },
+                    { etab: "E.M.PU LA FONTAINE", email: "pas94chennevieres@ac-creteil.fr" },
+                    { etab: "E.M.PU MARCEL PAGNOL", email: "pas94chennevieres@ac-creteil.fr" },
+                    { etab: "E.M.PU MAURICE ROUSSEAU", email: "pas94chennevieres@ac-creteil.fr" },
+                    { etab: "E.P.PU GERMAINE TILLION", email: "pas94chennevieres@ac-creteil.fr" },
+                    { etab: "E.P.PU JACQUES  DORE", email: "pas94chennevieres@ac-creteil.fr" },
+                    { etab: "E.P.PU MOULIN A VENT", email: "pas94chennevieres@ac-creteil.fr" },
+                    { etab: "LYC PU SAMUEL DE CHAMPLAIN", email: "pas94chennevieres@ac-creteil.fr" }
+                ],
+                "Chevilly-Larue": [
+                    { etab: "CLG PU JEAN MOULIN", email: "pas94chevillylarue@ac-creteil.fr" },
+                    { etab: "CLG PU LIBERTE", email: "pas94chevillylarue@ac-creteil.fr" },
+                    { etab: "E.E.PU PASTEUR", email: "pas94chevillylarue@ac-creteil.fr" },
+                    { etab: "E.E.PU PAUL BERT A", email: "pas94chevillylarue@ac-creteil.fr" },
+                    { etab: "E.E.PU PAUL BERT B", email: "pas94chevillylarue@ac-creteil.fr" },
+                    { etab: "E.E.PU PIERRE CURIE", email: "pas94chevillylarue@ac-creteil.fr" },
+                    { etab: "E.M.PU JACQUES GILBERT-COLLET", email: "pas94chevillylarue@ac-creteil.fr" },
+                    { etab: "E.M.PU PASTEUR", email: "pas94chevillylarue@ac-creteil.fr" },
+                    { etab: "E.M.PU PAUL BERT", email: "pas94chevillylarue@ac-creteil.fr" },
+                    { etab: "E.M.PU PIERRE CURIE", email: "pas94chevillylarue@ac-creteil.fr" },
+                    { etab: "E.M.PU SALVADOR ALLENDE", email: "pas94chevillylarue@ac-creteil.fr" },
+                    { etab: "E.P.PU FRIDA KAHLO", email: "pas94chevillylarue@ac-creteil.fr" },
+                    { etab: "LYC PU PAULINE ROLAND", email: "pas94chevillylarue@ac-creteil.fr" }
+                ],
+                "Créteil": [
+                    { etab: "CLG  PU LOUIS ISSAURAT", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "CLG PR DE MAILLE", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "CLG PR OZAR HATORAH FILLES", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "CLG PR OZAR HATORAH GARCONS", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "CLG PU ALBERT SCHWEITZER", email: "pas94creteil2.1@ac-creteil.fr" },
+                    { etab: "CLG PU AMEDEE LAPLACE", email: "pas94creteil2.3@ac-creteil.fr" },
+                    { etab: "CLG PU CLEMENT GUYARD", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "CLG PU LOUIS PASTEUR", email: "pas94creteil2.3@ac-creteil.fr" },
+                    { etab: "CLG PU PLAISANCE", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "CLG PU SIMONE DE BEAUVOIR", email: "pas94creteil2.1@ac-creteil.fr" },
+                    { etab: "CLG PU VICTOR HUGO", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.E.PU ALAIN GERBAULT", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.E.PU ALBERT CAMUS", email: "pas94creteil2.3@ac-creteil.fr" },
+                    { etab: "E.E.PU ALLEZARD", email: "pas94creteil2.3@ac-creteil.fr" },
+                    { etab: "E.E.PU BLAISE PASCAL", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.E.PU CHARLES BEUVIN A", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "E.E.PU CHARLES BEUVIN B", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "E.E.PU CHATEAUBRIAND", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.E.PU FELIX EBOUE", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "E.E.PU GASTON DEFFERRE", email: "pas94creteil2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU LA SOURCE", email: "pas94creteil2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU LEO LAGRANGE", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.E.PU LES BUTTES", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "E.E.PU LES GUIBLETS", email: "pas94creteil2.3@ac-creteil.fr" },
+                    { etab: "E.E.PU LES SARRAZINS", email: "pas94creteil2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU MENDES France", email: "pas94creteil2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU PAUL CASALIS", email: "pas94creteil2.3@ac-creteil.fr" },
+                    { etab: "E.E.PU SAVIGNAT", email: "pas94creteil2.3@ac-creteil.fr" },
+                    { etab: "E.E.PU VICTOR HUGO", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.M.PU ALAIN GERBAULT", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.M.PU ALBERT CAMUS", email: "pas94creteil2.3@ac-creteil.fr" },
+                    { etab: "E.M.PU ALLEZARD", email: "pas94creteil2.3@ac-creteil.fr" },
+                    { etab: "E.M.PU CHARLES BEUVIN", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "E.M.PU CHATEAUBRIAND", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.M.PU FELIX EBOUE", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "E.M.PU GASTON DEFFERRE", email: "pas94creteil2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU JACQUES PREVERT", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.M.PU JANINE LE CLEAC'H", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "E.M.PU JEU DE PAUME", email: "pas94creteil2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU LA SOURCE", email: "pas94creteil2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU LEO LAGRANGE", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.M.PU LES BUTTES", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "E.M.PU LES GUIBLETS", email: "pas94creteil2.3@ac-creteil.fr" },
+                    { etab: "E.M.PU LES SARRAZINS", email: "pas94creteil2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU MENDES France", email: "pas94creteil2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU PAUL CASALIS", email: "pas94creteil2.3@ac-creteil.fr" },
+                    { etab: "E.M.PU SAVIGNAT", email: "pas94creteil2.3@ac-creteil.fr" },
+                    { etab: "E.M.PU VICTOR HUGO", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.P.PR DE MAILLE", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.P.PR OZAR HATORAH", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "E.P.PU AIME CESAIRE", email: "pas94creteil2.1@ac-creteil.fr" },
+                    { etab: "E.P.PU CHARLES PEGUY", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.P.PU GASPARD MONGE", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.P.PU JOSE DE HEREDIA", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "E.P.PU LA HABETTE", email: "pas94creteil2.1@ac-creteil.fr" },
+                    { etab: "E.P.PU LEO ORVILLE", email: "pas94creteil2.1@ac-creteil.fr" },
+                    { etab: "LYC PR ENSEMBLE SAINTE MARIE", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "LYC PR OZAR HATORAH FILLES", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "LYC PR OZAR HATORAH GARCONS", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "LYC PU ANTOINE DE SAINT-EXUPERY", email: "pas94creteil2.3@ac-creteil.fr" },
+                    { etab: "LYC PU BLUM", email: "pas94creteil1.1@ac-creteil.fr" },
+                    { etab: "LYC PU BRANLY", email: "pas94creteil2.2@ac-creteil.fr" },
+                    { etab: "LYC PU JOHANNES GUTENBERG", email: "pas94creteil2.1@ac-creteil.fr" }
+                ],
+                "Joinville-Le-Pont": [
+                    { etab: "CLG PU JEAN CHARCOT", email: "pas94joinville@ac-creteil.fr" },
+                    { etab: "CLG PU JULES FERRY", email: "pas94joinville@ac-creteil.fr" },
+                    { etab: "E.E.PU EUGENE VOISIN", email: "pas94joinville@ac-creteil.fr" },
+                    { etab: "E.E.PU JEAN-JACQUES GRESSEIER ex BERNARD PALISSY", email: "pas94joinville@ac-creteil.fr" },
+                    { etab: "E.E.PU PARANGON", email: "pas94joinville@ac-creteil.fr" },
+                    { etab: "E.E.PU POLANGIS", email: "pas94joinville@ac-creteil.fr" },
+                    { etab: "E.M.PU JEAN DE LA FONTAINE", email: "pas94joinville@ac-creteil.fr" },
+                    { etab: "E.M.PU PETIT GIBUS", email: "pas94joinville@ac-creteil.fr" },
+                    { etab: "E.M.PU POLANGIS", email: "pas94joinville@ac-creteil.fr" },
+                    { etab: "E.P.PU SIMONE VEIL", email: "pas94joinville@ac-creteil.fr" },
+                    { etab: "LYC PR ENSEMBLE SAINTE MARIE", email: "pas94joinville@ac-creteil.fr" }
+                ],
+                "L'Haÿ-Les-Roses": [
+                    { etab: "CLG PU EUGENE CHEVREUL", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "CLG PU PIERRE DE RONSARD", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "E.E. PU GENEVIEVE DE GAULLE ANTHONIOZ", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "E.E.PU BESSIE COLEMAN", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "E.E.PU CENTRE", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "E.E.PU JARDIN PARISIEN A", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "E.E.PU JARDIN PARISIEN B", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "E.E.PU LA VALLEE AUX RENARDS", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "E.E.PU LES BLONDEAUX", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "E.M.PU BESSIE COLEMAN", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "E.M.PU GENEVIEVE DE GAULLE-ANTHONIOZ", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "E.M.PU JARDIN PARISIEN", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "E.M.PU LA ROSERAIE", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "E.M.PU LES BLONDEAUX", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "E.M.PU LES GARENNES", email: "pas94lhaylesroses@ac-creteil.fr" },
+                    { etab: "E.M.PU VALLEE AUX RENARDS", email: "pas94lhaylesroses@ac-creteil.fr" }
+                ],
+                "Le Perreux/Marne": [
+                    { etab: "CLG PU DE LATTRE DE TASSIGNY", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "CLG PU PIERRE BROSSOLETTE", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "E.E.PU CLEMENCEAU A", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "E.E.PU CLEMENCEAU B", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "E.E.PU LES JONCS MARINS", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "E.E.PU PIERRE BROSSOLETTE", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "E.M.PU CENTRE", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "E.M.PU DE LATTRE DE TASSIGNY", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "E.M.PU DU THILLARD", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "E.M.PU JULES FERRY", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "E.M.PU PAUL DOUMER", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "E.P.PU GERMAINE SABLON", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "LYC PU PAUL DOUMER", email: "pas94nogent-leperreux@ac-creteil.fr" }
+                ],
+                "Le Plessis-Trévise": [
+                    { etab: "CLG PU ALBERT CAMUS", email: "pas94leplessis@ac-creteil.fr" },
+                    { etab: "E.E.PU JEAN MONNET-JEAN MOULIN", email: "pas94leplessis@ac-creteil.fr" },
+                    { etab: "E.E.PU MARBEAU", email: "pas94leplessis@ac-creteil.fr" },
+                    { etab: "E.E.PU MARIE-LOUISE ET MARCEL SALMON", email: "pas94leplessis@ac-creteil.fr" },
+                    { etab: "E.M.PU JEAN CHARCOT", email: "pas94leplessis@ac-creteil.fr" },
+                    { etab: "E.M.PU LA MARECHALE", email: "pas94leplessis@ac-creteil.fr" },
+                    { etab: "E.M.PU OLYMPE DE GOUGES", email: "pas94leplessis@ac-creteil.fr" },
+                    { etab: "E.M.PU SAINT-EXUPERY", email: "pas94leplessis@ac-creteil.fr" },
+                    { etab: "E.P.PU VAL ROGER", email: "pas94leplessis@ac-creteil.fr" }
+                ],
+                "Nogent/Marne": [
+                    { etab: "CLG PR ALBERT DE MUN", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "CLG PR MONTALEMBERT", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "CLG PR SAINT ANDRE", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "CLG PU EDOUARD BRANLY", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "CLG PU WATTEAU", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "E.E.PR ALBERT DE MUN", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "E.E.PR MONTALEMBERT", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "E.E.PR NOTRE-DAME DE TOUTES GRACES", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "E.E.PR SAINT ANDRE", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "E.E.PU LEONARD DE VINCI", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "E.E.PU PAUL BERT", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "E.E.PU VAL DE BEAUTE", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "E.M.PU FONTENAY", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "E.M.PU GALLIENI", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "E.M.PU LEONARD DE VINCI", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "E.M.PU VAL DE BEAUTE", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "E.P.PR SAINT JOSEPH", email: "pas94nogent-leperreux@ac-creteil.fr" },
+                    { etab: "E.P.PU GUY MOQUET", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "E.P.PU VICTOR HUGO", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "EREA FRANCOIS CAVANNA", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "LYC PR ALBERT DE MUN", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "LYC PR MONTALEMBERT", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "LYC PRO PU LA SOURCE", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "LYC PU EDOUARD BRANLY", email: "pas94nogent@ac-creteil.fr" },
+                    { etab: "LYC PU LOUIS ARMAND", email: "pas94nogent-leperreux@ac-creteil.fr" }
+                ],
+                "Saint-Mandé": [
+                    { etab: "CLG PR SAINT MICHEL", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "CLG PU DECROLY", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "CLG PU JACQUES OFFENBACH", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "E.E.PR NOTRE-DAME", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "E.E.PU CHARLES DIGEON", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "E.E.PU PAUL BERT", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "E.M.PU CHARLES DIGEON", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "E.M.PU DE LA TOURELLE", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "E.M.PU PAUL BERT", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "E.P.A DECROLY", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "E.P.PU EMILIE ET GERMAINE TILLION", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "LYC PR SAINT MICHEL", email: "pas94vincennes-stmande@ac-creteil.fr" }
+                ],
+                "Villejuif": [
+                    { etab: "CLG PU DU CENTRE AIME CESAIRE", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "CLG PU GUY MOQUET", email: "pas94villejuif1@ac-creteil.fr" },
+                    { etab: "CLG PU JEAN LURCAT", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "CLG PU KARL MARX", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "CLG PU LOUIS PASTEUR", email: "pas94villejuif1@ac-creteil.fr" },
+                    { etab: "E.E.PU GEORGE SAND", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "E.E.PU HENRI WALLON", email: "pas94villejuif1@ac-creteil.fr" },
+                    { etab: "E.E.PU IRENE JOLIOT-CURIE", email: "pas94villejuif1@ac-creteil.fr" },
+                    { etab: "E.E.PU JEAN VILAR", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "E.E.PU MARCEL CACHIN", email: "pas94villejuif1@ac-creteil.fr" },
+                    { etab: "E.E.PU MAXIMILIEN ROBESPIERRE", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "E.E.PU PASTEUR", email: "pas94villejuif1@ac-creteil.fr" },
+                    { etab: "E.E.PU PAUL LANGEVIN", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "E.E.PU PAUL VAILLANT-COUTURIER", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "E.E.PU ROBERT LEBON", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "E.M.PU GEORGE SAND", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "E.M.PU HENRI WALLON", email: "pas94villejuif1@ac-creteil.fr" },
+                    { etab: "E.M.PU IRENE JOLIOT-CURIE", email: "pas94villejuif1@ac-creteil.fr" },
+                    { etab: "E.M.PU JEAN VILAR", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "E.M.PU KARL MARX", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "E.M.PU MARCEL CACHIN", email: "pas94villejuif1@ac-creteil.fr" },
+                    { etab: "E.M.PU MAXIMILIEN ROBESPIERRE", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "E.M.PU PASTEUR", email: "pas94villejuif1@ac-creteil.fr" },
+                    { etab: "E.M.PU PAUL LANGEVIN", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "E.M.PU PAUL VAILLANT-COUTURIER", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "E.M.PU PELLOUTIER", email: "pas94villejuif1@ac-creteil.fr" },
+                    { etab: "E.M.PU ROBERT LEBON", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "E.P.PU HAUTES BRUYERES", email: "pas94villejuif1@ac-creteil.fr" },
+                    { etab: "E.P.PU SIMONE VEIL", email: "pas94villejuif2@ac-creteil.fr" },
+                    { etab: "LYC PR SAINT-JOSEPH", email: "pas94villejuif1@ac-creteil.fr" }
+                ],
+                "Villeneuve-St-Georges": [
+                    { etab: "CLG PU JULES FERRY", email: "pas94villeneuvestgeorges2@ac-creteil.fr" },
+                    { etab: "CLG PU PIERRE BROSSOLETTE", email: "pas94villeneuvestgeorges1@ac-creteil.fr" },
+                    { etab: "CLG PU ROLAND GARROS", email: "pas94villeneuvestgeorges2@ac-creteil.fr" },
+                    { etab: "E.E.PU ANATOLE FRANCE", email: "pas94villeneuvestgeorges1@ac-creteil.fr" },
+                    { etab: "E.E.PU BERTHELOT", email: "pas94villeneuvestgeorges1@ac-creteil.fr" },
+                    { etab: "E.E.PU CONDORCET A", email: "pas94villeneuvestgeorges1@ac-creteil.fr" },
+                    { etab: "E.E.PU CONDORCET B", email: "pas94villeneuvestgeorges1@ac-creteil.fr" },
+                    { etab: "E.E.PU JULES FERRY", email: "pas94villeneuvestgeorges2@ac-creteil.fr" },
+                    { etab: "E.E.PU MARC SEGUIN", email: "pas94villeneuvestgeorges2@ac-creteil.fr" },
+                    { etab: "E.E.PU PAUL BERT", email: "pas94villeneuvestgeorges2@ac-creteil.fr" },
+                    { etab: "E.E.PU SAINT EXUPERY A", email: "pas94villeneuvestgeorges2@ac-creteil.fr" },
+                    { etab: "E.E.PU SAINT EXUPERY B", email: "pas94villeneuvestgeorges2@ac-creteil.fr" },
+                    { etab: "E.M.PU ANATOLE FRANCE", email: "pas94villeneuvestgeorges1@ac-creteil.fr" },
+                    { etab: "E.M.PU BERTHELOT", email: "pas94villeneuvestgeorges1@ac-creteil.fr" },
+                    { etab: "E.M.PU CONDORCET", email: "pas94villeneuvestgeorges1@ac-creteil.fr" },
+                    { etab: "E.M.PU JEAN DE LA FONTAINE", email: "pas94villeneuvestgeorges2@ac-creteil.fr" },
+                    { etab: "E.M.PU JEAN ZAY", email: "pas94villeneuvestgeorges2@ac-creteil.fr" },
+                    { etab: "E.M.PU MARC SEGUIN", email: "pas94villeneuvestgeorges2@ac-creteil.fr" },
+                    { etab: "E.M.PU PAUL BERT", email: "pas94villeneuvestgeorges2@ac-creteil.fr" },
+                    { etab: "E.M.PU PAUL VAILLANT-COUTURIER", email: "pas94villeneuvestgeorges1@ac-creteil.fr" },
+                    { etab: "E.M.PU SAINT-EXUPERY", email: "pas94villeneuvestgeorges2@ac-creteil.fr" },
+                    { etab: "E.M.PU VICTOR DURUY", email: "pas94villeneuvestgeorges1@ac-creteil.fr" },
+                    { etab: "E.P.PU ANNE SYLVESTRE", email: "pas94villeneuvestgeorges1@ac-creteil.fr" },
+                    { etab: "LYC PU FRANCOIS ARAGO", email: "pas94villeneuvestgeorges1@ac-creteil.fr" }
+                ],
+                "Villiers/Marne": [
+                    { etab: "CLG PU LES PRUNAIS", email: "pas94bry-villiers@ac-creteil.fr" },
+                    { etab: "CLG PU PIERRE ET MARIE CURIE", email: "pas94villiers@ac-creteil.fr" },
+                    { etab: "E.E.PU ALBERT CAMUS", email: "pas94bry-villiers@ac-creteil.fr" },
+                    { etab: "E.E.PU EDOUARD HERRIOT", email: "pas94villiers@ac-creteil.fr" },
+                    { etab: "E.E.PU JEAN JAURES", email: "pas94villiers@ac-creteil.fr" },
+                    { etab: "E.E.PU JULES FERRY", email: "pas94villiers@ac-creteil.fr" },
+                    { etab: "E.E.PU LEON DAUER", email: "pas94villiers@ac-creteil.fr" },
+                    { etab: "E.M.PU CHARLES PEGUY", email: "pas94bry-villiers@ac-creteil.fr" },
+                    { etab: "E.M.PU CHARLES PERRAULT", email: "pas94villiers@ac-creteil.fr" },
+                    { etab: "E.M.PU EDOUARD HERRIOT", email: "pas94villiers@ac-creteil.fr" },
+                    { etab: "E.M.PU JEAN JAURES", email: "pas94villiers@ac-creteil.fr" },
+                    { etab: "E.M.PU SIMONE VEIL", email: "pas94bry-villiers@ac-creteil.fr" },
+                    { etab: "E.M.PU THEOPHILE GAUTIER", email: "pas94villiers@ac-creteil.fr" },
+                    { etab: "E.P.PU JEAN RENON", email: "pas94villiers@ac-creteil.fr" },
+                    { etab: "E.P.PU JEANNE ET MAURICE DUDRAGNE", email: "pas94villiers@ac-creteil.fr" }
+                ],
+                "Vincennes": [
+                    { etab: "CLG PR NOTRE-DAME DE LA PROVIDENCE", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "CLG PU ANTOINE DE SAINT-EXUPERY", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "CLG PU FRANCOISE GIROUD", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "CLG PU HECTOR BERLIOZ", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "E.E.PR NOTRE-DAME DE LA PROVIDENCE", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "E.E.PU EST LIBERATION", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "E.E.PU EST PASSELEU", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "E.E.PU OUEST", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "E.E.PU ROLAND VERNAUDON", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "E.E.PU SUD", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "E.M.PU CLEMENT VIENOT", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "E.M.PU EST", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "E.M.PU FRANKLIN ROOSEVELT", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "E.M.PU JOSEPH CLOUET", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "E.M.PU NORD", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "E.M.PU OUEST", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "E.M.PU ROLAND VERNAUDON", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "E.P.PR OHEL BAROUCH", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "E.P.PR SAINT JOSEPH", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "E.P.PU JEAN MONNET", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "E.P.PU SIMONE VEIL", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "LYC PR CLAUDE-NICOLAS LEDOUX", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "LYC PR GREGOR MENDEL", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "LYC PR NOTRE-DAME DE LA PROVIDENCE", email: "pas94vincennes@ac-creteil.fr" },
+                    { etab: "LYC PU HECTOR BERLIOZ", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "LYC PU JEAN MOULIN", email: "pas94vincennes-stmande@ac-creteil.fr" },
+                    { etab: "LYC PU SUZANNE-ET-MICHEL-SERRES", email: "pas94vincennes@ac-creteil.fr" }
+                ],
+                "Vitry/Seine": [
+                    { etab: "CLG PR EPIN", email: "pas94vitry1.2@ac-creteil.fr" },
+                    { etab: "CLG PU ADOLPHE CHERIOUX", email: "pas94vitry1.1@ac-creteil.fr" },
+                    { etab: "CLG PU DANIELLE CASANOVA", email: "pas94vitry1.2@ac-creteil.fr" },
+                    { etab: "CLG PU FRANCOIS RABELAIS", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "CLG PU GUSTAVE MONOD", email: "pas94vitry1.1@ac-creteil.fr" },
+                    { etab: "CLG PU JEAN PERRIN", email: "pas94vitry1.2@ac-creteil.fr" },
+                    { etab: "CLG PU JOSEPH LAKANAL", email: "pas94vitry1.2@ac-creteil.fr" },
+                    { etab: "CLG PU JOSETTE ET MAURICE AUDIN", email: "pas94vitry2.2@ac-creteil.fr" },
+                    { etab: "CLG PU JULES VALLES", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "E.E. PU CACHIN A", email: "pas94vitry1.2@ac-creteil.fr" },
+                    { etab: "E.E. PU CACHIN B", email: "pas94vitry1.2@ac-creteil.fr" },
+                    { etab: "E.E.PU ANATOLE FRANCE", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU BLAISE PASCAL", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU DIDEROT", email: "pas94vitry2.2@ac-creteil.fr" },
+                    { etab: "E.E.PU EUGENIE COTTON", email: "pas94vitry1.1@ac-creteil.fr" },
+                    { etab: "E.E.PU HENRI WALLON A", email: "pas94vitry1.2@ac-creteil.fr" },
+                    { etab: "E.E.PU HENRI WALLON B", email: "pas94vitry1.2@ac-creteil.fr" },
+                    { etab: "E.E.PU IRENE JOLIOT-CURIE A", email: "pas94vitry2.2@ac-creteil.fr" },
+                    { etab: "E.E.PU IRENE JOLIOT-CURIE B", email: "pas94vitry2.2@ac-creteil.fr" },
+                    { etab: "E.E.PU JEAN JAURES", email: "pas94vitry2.2@ac-creteil.fr" },
+                    { etab: "E.E.PU JEAN MOULIN", email: "pas94vitry2.2@ac-creteil.fr" },
+                    { etab: "E.E.PU JULES VERNE", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU MAKARENKO A", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU MAKARENKO B", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "E.E.PU MONTESQUIEU", email: "pas94vitry2.2@ac-creteil.fr" },
+                    { etab: "E.E.PU PAUL ELUARD A", email: "pas94vitry1.1@ac-creteil.fr" },
+                    { etab: "E.E.PU PAUL ELUARD B", email: "pas94vitry1.1@ac-creteil.fr" },
+                    { etab: "E.E.PU PAUL LANGEVIN", email: "pas94vitry1.1@ac-creteil.fr" },
+                    { etab: "E.E.PU VICTOR HUGO", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU ANATOLE FRANCE", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU BLAISE PASCAL", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU CHARLES PERRAULT", email: "pas94vitry2.2@ac-creteil.fr" },
+                    { etab: "E.M.PU DANIELLE CASANOVA", email: "pas94vitry2.2@ac-creteil.fr" },
+                    { etab: "E.M.PU EUGENIE COTTON", email: "pas94vitry1.1@ac-creteil.fr" },
+                    { etab: "E.M.PU EVA SALMON", email: "pas94vitry2.2@ac-creteil.fr" },
+                    { etab: "E.M.PU HENRI WALLON", email: "pas94vitry1.2@ac-creteil.fr" },
+                    { etab: "E.M.PU IRENE JOLIOT-CURIE", email: "pas94vitry2.2@ac-creteil.fr" },
+                    { etab: "E.M.PU JEAN JACQUES ROUSSEAU", email: "pas94vitry1.1@ac-creteil.fr" },
+                    { etab: "E.M.PU JEAN JAURES", email: "pas94vitry2.2@ac-creteil.fr" },
+                    { etab: "E.M.PU JEAN MOULIN", email: "pas94vitry2.2@ac-creteil.fr" },
+                    { etab: "E.M.PU JULES VERNE", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU LA PETITE SAUSSAIE", email: "pas94vitry1.1@ac-creteil.fr" },
+                    { etab: "E.M.PU LOUISE MICHEL", email: "pas94vitry1.2@ac-creteil.fr" },
+                    { etab: "E.M.PU MAKARENKO", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU MALASSIS-GLUCK", email: "pas94vitry1.2@ac-creteil.fr" },
+                    { etab: "E.M.PU MARCEL CACHIN", email: "pas94vitry1.2@ac-creteil.fr" },
+                    { etab: "E.M.PU PAUL ELUARD", email: "pas94vitry1.1@ac-creteil.fr" },
+                    { etab: "E.M.PU PAUL LANGEVIN", email: "pas94vitry1.1@ac-creteil.fr" },
+                    { etab: "E.M.PU PAULINE KERGOMARD", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "E.M.PU VICTOR HUGO", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "E.P.PU JOSEPHINE BAKER", email: "pas94vitry2.1@ac-creteil.fr" },
+                    { etab: "LYC PR EPIN", email: "pas94vitry1.2@ac-creteil.fr" },
+                    { etab: "LYC PU ADOLPHE CHERIOUX", email: "pas94vitry1.1@ac-creteil.fr" },
+                    { etab: "LYC PU CAMILLE CLAUDEL", email: "pas94vitry2.2@ac-creteil.fr" },
+                    { etab: "LYC PU JEAN MACE", email: "pas94vitry2.2@ac-creteil.fr" }
+                ]
+            };
+
+            const communeSelect = document.getElementById('dsden-commune-select');
+            const etabSelect = document.getElementById('dsden-etab-select');
+            const resultBox = document.getElementById('dsden-pas-result-box');
+            const emailOutput = document.getElementById('dsden-pas-email-output');
+            const btnCopy = document.getElementById('btn-copy-email');
+
+            const communes = Object.keys(pasDatabase).sort((a, b) => a.localeCompare(b));
+            communes.forEach(commune => {
+                const option = document.createElement('option');
+                option.value = commune;
+                option.textContent = commune;
+                communeSelect.appendChild(option);
+            });
+
+            communeSelect.addEventListener('change', function() {
+                const selectedCommune = this.value;
+                etabSelect.innerHTML = '<option value="">-- Sélectionnez d\'abord un établissement --</option>';
+                resultBox.classList.remove('visible');
+                
+                if (selectedCommune && pasDatabase[selectedCommune]) {
+                    etabSelect.disabled = false;
+                    const etabs = pasDatabase[selectedCommune].sort((a, b) => a.etab.localeCompare(b.etab));
+                    etabs.forEach(item => {
+                        const option = document.createElement('option');
+                        option.value = item.email;
+                        option.textContent = item.etab;
+                        etabSelect.appendChild(option);
+                    });
+                } else {
+                    etabSelect.disabled = true;
+                }
+            });
+
+            etabSelect.addEventListener('change', function() {
+                const selectedEmail = this.value;
+                if (selectedEmail) {
+                    emailOutput.textContent = selectedEmail;
+                    emailOutput.href = "mailto:" + selectedEmail;
+                    resultBox.classList.add('visible');
+                } else {
+                    resultBox.classList.remove('visible');
+                }
+            });
+
+            btnCopy.addEventListener('click', function() {
+                const email = emailOutput.textContent;
+                if (email) {
+                    navigator.clipboard.writeText(email).then(() => {
+                        const originalText = btnCopy.textContent;
+                        btnCopy.textContent = "Copié !";
+                        btnCopy.style.backgroundColor = "#2f855a";
+                        setTimeout(() => {
+                            btnCopy.textContent = originalText;
+                            btnCopy.style.backgroundColor = "#0066cc";
+                        }, 2000);
+                    });
+                }
+            });
+        })();
+    </script>
+</div>
+
+</body>
+</html>
